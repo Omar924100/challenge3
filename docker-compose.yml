@@ -1,13 +1,33 @@
 name: ctf03-flotte-track
 
+networks:
+  edge:
+  backend:
+    internal: true        # réseau interne : pas de sortie internet
+
 services:
   web:
     build: .
     ports:
       - "8003:5000"
+    networks: [edge, backend]
     restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    pids_limit: 128
+
   metadata:
     build:
       context: .
       dockerfile: Dockerfile.internal
+    networks: [backend]     # QUE le réseau interne -> injoignable du host, atteignable uniquement via la SSRF
     restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    pids_limit: 64
